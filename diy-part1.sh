@@ -5,7 +5,7 @@
 # Description: RTL9617C OpenWrt DIY script part 1（在 feeds update 之前运行，cwd = openwrt 根目录）
 #
 # 本仓库（Actions-OpenWrt-RTL9617C）用途：
-#   把 lyq1996/rtl9617c-openwrt（默认 refactor 分支）编成固件，内置常用插件组合：
+#   把 Aspiriniii/rtl9617c-openwrt（test/tyfca1-wifi-combined 分支）编成固件，内置常用插件组合：
 #     - RTL9617C 全套原生 PON / PE / QoS-v2 / FXS / WFO（来自 feeds/rtl9617c）
 #     - luci-app-frpc + frpc（官方 luci / packages feed）
 #     - luci-app-zerotier（官方 OpenWrt luci 缺此包，从 immortalwrt/luci 稀疏拉取）+ zerotier（官方 packages feed）

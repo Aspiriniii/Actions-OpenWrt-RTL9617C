@@ -1,5 +1,5 @@
 #
-# 基于 P3TERX/Actions-OpenWrt 模板改造，源码指向 lyq1996/rtl9617c-openwrt（Realtek RTL9617C Taurus PON）
+# 基于 P3TERX/Actions-OpenWrt 模板改造，源码指向 Aspiriniii/rtl9617c-openwrt（Realtek RTL9617C Taurus PON）
 #
 # File: .github/workflows/openwrt-builder.yml
 # Description: Build RTL9617C OpenWrt (Realtek Taurus 10G-PON) using GitHub Actions
@@ -16,14 +16,15 @@ on:
       source:
         description: '编译源码仓库'
         required: true
-        default: 'lyq1996/rtl9617c-openwrt'
+        default: 'Aspiriniii/rtl9617c-openwrt'
         type: choice
         options:
+          - Aspiriniii/rtl9617c-openwrt
           - lyq1996/rtl9617c-openwrt
           - crysister/rtl9617c-immortalwrt
           - fork
       branch:
-        description: '源码分支（auto=按 source 自动匹配：lyq1996→refactor，crysister→master；也可手填覆盖）'
+        description: '源码分支（auto=按 source 自动匹配：Aspiriniii→test/tyfca1-wifi-combined，lyq1996→refactor，crysister→master；也可手填覆盖）'
         required: false
         default: 'auto'
       soc:
@@ -36,7 +37,7 @@ on:
       profile:
         description: '机型（常用机型直接选；all=全部机型）'
         required: true
-        default: 'youhua_pt1500_h10_2p5g'
+        default: 'tianyi_tyfca1_2p5g'
         type: choice
         options:
           # ---- rtl9617c（lyq1996 / crysister 两源码都支持）----
@@ -99,10 +100,10 @@ on:
 
 env:
   BUILD_ROOT: /workdir
-  # 默认走 lyq1996/rtl9617c-openwrt；crysister 为 ImmortalWrt 树；fork 指你自己的镜像
-  SOURCE: ${{ github.event.inputs.source || 'lyq1996/rtl9617c-openwrt' }}
-  REPO_URL: ${{ github.event.inputs.source == 'fork' && 'https://github.com/jsntit/rtl9617c-openwrt' || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'https://github.com/crysister/rtl9617c-immortalwrt' || 'https://github.com/lyq1996/rtl9617c-openwrt') }}
-  REPO_BRANCH: ${{ (github.event.inputs.branch && github.event.inputs.branch != 'auto') && github.event.inputs.branch || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'master' || 'refactor') }}
+  # 默认走 Aspiriniii/rtl9617c-openwrt；crysister 为 ImmortalWrt 树；fork 指你自己的镜像
+  SOURCE: ${{ github.event.inputs.source || 'Aspiriniii/rtl9617c-openwrt' }}
+  REPO_URL: ${{ github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'https://github.com/crysister/rtl9617c-immortalwrt' || (github.event.inputs.source == 'lyq1996/rtl9617c-openwrt' && 'https://github.com/lyq1996/rtl9617c-openwrt' || 'https://github.com/Aspiriniii/rtl9617c-openwrt') }}
+  REPO_BRANCH: ${{ (github.event.inputs.branch && github.event.inputs.branch != 'auto') && github.event.inputs.branch || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'master' || (github.event.inputs.source == 'lyq1996/rtl9617c-openwrt' && 'refactor' || 'test/tyfca1-wifi-combined')) }}
 
   FEEDS_CONF: ''
   CONFIG_FILE: .config
@@ -111,7 +112,7 @@ env:
 
   SOC: ${{ github.event.inputs.soc || 'rtl9617c' }}
   # 机型：下拉选择优先，profile_custom 填了则覆盖（用于 all 之外的临时机型）
-  PROFILE: ${{ github.event.inputs.profile_custom || github.event.inputs.profile || 'youhua_pt1500_h10_2p5g' }}
+  PROFILE: ${{ github.event.inputs.profile_custom || github.event.inputs.profile || 'tianyi_tyfca1_2p5g' }}
   CONFIG_NAME: ${{ github.event.inputs.config_file || 'auto' }}
 
   UPLOAD_BIN_DIR: false
