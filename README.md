@@ -88,8 +88,8 @@
 ### 3. IPTV 与组播说明
 
 - **已自带**：内核 `rtl9617c-fe` 硬件组播转发、PE 协处理器 IPTV 组播直发、`luci-app-rtl9617c-pon` 内置「IPTV & 组播」页面（查看 OLT 组播通道、开关网桥 IGMP snooping / querier），以及随 `files/` 打入固件的 `/www/iptv.m3u8`（访问 `http://192.168.1.1/iptv.m3u8`）。
-- **IPTV v2 融合套件**：`luci-app-rtl9617c-iptv-v2`（上游 2026-12-10 新增）集成 PE 0-CPU M2U 多播保活 + `rtl9617c-iptv-msd`（FCC 快速换台 / RTSP 转 HTTP 单播）。默认的 `WITH_RTP2HTTPD` 可选依赖已显式关闭——`rtp2httpd` 只在 ImmortalWrt packages feed 存在，默认源码 lyq1996 的官方 feed 没有，开启会让整包被 defconfig 剔除。
-- **未默认预装**：不包含 `udpxy` / `luci-app-udpxy` 和 `igmpproxy`；如有需要可在 `configs/rtl9617c.config` 中追加对应包（官方 OpenWrt feeds 均有提供）。
+- **IPTV v2 融合套件**：`luci-app-rtl9617c-iptv-v2` 集成 PE 0-CPU M2U 多播保活、`rtl9617c-iptv-msd`（FCC 快速换台 / RTSP 转 HTTP 单播）、`rtp2httpd`、`msd_lite` 与 `udpxy`。上游已将后三者设为硬依赖；官方 OpenWrt packages 没有前两个代理解析包，`diy-part1.sh` 会从 ImmortalWrt packages 稀疏拉取，避免 rootfs 组装阶段出现 `no such package`。
+- **未默认预装**：不包含 `luci-app-udpxy` 和 `igmpproxy`；如有需要可在 `configs/rtl9617c.config` 中追加对应包。
 
 ---
 

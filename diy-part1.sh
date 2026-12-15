@@ -11,6 +11,7 @@
 #     - luci-app-zerotier（官方 OpenWrt luci 缺此包，从 immortalwrt/luci 稀疏拉取）+ zerotier（官方 packages feed）
 #     - luci-app-homeproxy（官方 OpenWrt luci 缺此包，从 immortalwrt/homeproxy 拉取）+ sing-box（官方 packages feed）
 #     - gecoosac + luci-app-gecoosac（laipeng668/luci-app-gecoosac）
+#     - msd_lite + rtp2httpd（官方 OpenWrt packages 缺此包，从 immortalwrt/packages 稀疏拉取）
 #
 
 set -o pipefail
@@ -167,6 +168,33 @@ if [ -f feeds.conf.default ] && grep -qi 'immortalwrt/luci' feeds.conf.default; 
 fi
 
 # ---------------------------------------------------------
+# IPTV v2 的硬依赖（immortalwrt/packages：msd_lite + rtp2httpd）
+# 官方 OpenWrt packages 锁定版本没有这两个包，只稀疏拷贝对应目录，
+# 不替换整个 packages feed，避免引入与主树不匹配的依赖版本。
+# ---------------------------------------------------------
+USES_IMMORTAL_PACKAGES=false
+if [ -f feeds.conf.default ] && grep -qi 'immortalwrt/packages' feeds.conf.default; then
+  USES_IMMORTAL_PACKAGES=true
+  echo "⏭️ 跳过 clone IPTV 代理解析依赖（immortalwrt/packages feed 已自带）"
+else
+  IPTV_TMP="$(mktemp -d)/immortal-packages"
+  echo "--- sparse clone immortalwrt/packages net/msd_lite net/rtp2httpd ---"
+  if git clone --depth 1 --filter=blob:none --sparse -b master https://github.com/immortalwrt/packages "$IPTV_TMP" 2>&1 | tail -3 \
+     && git -C "$IPTV_TMP" sparse-checkout set net/msd_lite net/rtp2httpd \
+     && [ -f "$IPTV_TMP/net/msd_lite/Makefile" ] \
+     && [ -f "$IPTV_TMP/net/rtp2httpd/Makefile" ]; then
+    rm -rf "$PKG_DIR/msd_lite" "$PKG_DIR/rtp2httpd"
+    cp -r "$IPTV_TMP/net/msd_lite" "$IPTV_TMP/net/rtp2httpd" "$PKG_DIR/"
+    echo "✅ 已就绪: msd_lite + rtp2httpd"
+  else
+    echo "::error::IPTV 依赖拉取失败或 immortalwrt/packages 目录结构变化"
+    rm -rf "$IPTV_TMP"
+    exit 1
+  fi
+  rm -rf "$IPTV_TMP"
+fi
+
+# ---------------------------------------------------------
 # homeproxy（immortalwrt/homeproxy：UI + 守护进程，依赖 +sing-box）
 # Makefile 原生使用 include $(TOPDIR)/feeds/luci/luci.mk，可直接放 package/custom
 # ---------------------------------------------------------
@@ -295,6 +323,15 @@ if [ "$ADD_GECOOSAC" = "true" ]; then
   for d in gecoosac luci-app-gecoosac; do
     if [ ! -f "$PKG_DIR/$d/Makefile" ]; then
       echo "::error::$d 未拉到，config 里的 =y 会被 defconfig 剔除"
+      exit 1
+    fi
+  done
+fi
+
+if [ "$USES_IMMORTAL_PACKAGES" != "true" ]; then
+  for d in msd_lite rtp2httpd; do
+    if [ ! -f "$PKG_DIR/$d/Makefile" ]; then
+      echo "::error::$d 未拉到，IPTV v2 组装 rootfs 时会报 no such package"
       exit 1
     fi
   done
