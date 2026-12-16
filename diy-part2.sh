@@ -55,6 +55,15 @@ else
   echo "::warning::files/www/iptv.m3u8 不存在，固件将不含 IPTV 列表"
 fi
 
+# ---------------------------------------------------------
+# 3. 禁用 Rust CI LLVM 预编译下载（避免旧版 rust-dev CI 产物 404）
+# ---------------------------------------------------------
+RUST_MK="feeds/packages/lang/rust/Makefile"
+if [ -f "$RUST_MK" ] && grep -q 'llvm\.download-ci-llvm=true' "$RUST_MK"; then
+  sed -i 's/llvm\.download-ci-llvm=true/llvm.download-ci-llvm=false/g' "$RUST_MK"
+  echo "✅ 已修正 $RUST_MK: llvm.download-ci-llvm=false"
+fi
+
 echo "=========================================="
 echo "diy-part2.sh 完成"
 echo "=========================================="
