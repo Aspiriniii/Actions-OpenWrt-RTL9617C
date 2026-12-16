@@ -23,14 +23,15 @@ on:
       source:
         description: '编译源码仓库'
         required: true
-        default: 'lyq1996/rtl9617c-openwrt'
+        default: 'Aspiriniii/rtl9617c-immortalwrt'
         type: choice
         options:
+          - Aspiriniii/rtl9617c-immortalwrt
           - lyq1996/rtl9617c-openwrt
           - crysister/rtl9617c-immortalwrt
           - fork
       branch:
-        description: '源码分支（auto=按 source 自动匹配：lyq1996→refactor，crysister→master；也可手填覆盖）'
+        description: '源码分支（auto=按 source 自动匹配：Aspiriniii→master，lyq1996→refactor，crysister→master；也可手填覆盖）'
         required: false
         default: 'auto'
       soc:
@@ -55,9 +56,9 @@ permissions:
   contents: read
 
 env:
-  # 默认走 lyq1996/rtl9617c-openwrt；crysister 为 ImmortalWrt 树；fork 指你自己的镜像
-  REPO_URL: ${{ github.event.inputs.source == 'fork' && 'https://github.com/jsntit/rtl9617c-openwrt' || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'https://github.com/crysister/rtl9617c-immortalwrt' || 'https://github.com/lyq1996/rtl9617c-openwrt') }}
-  REPO_BRANCH: ${{ (github.event.inputs.branch && github.event.inputs.branch != 'auto') && github.event.inputs.branch || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'master' || 'refactor') }}
+  # 默认走 Aspiriniii/rtl9617c-immortalwrt；crysister 为 ImmortalWrt 树；lyq1996 为 OpenWrt 树；fork 指你自己的镜像
+  REPO_URL: ${{ github.event.inputs.source == 'fork' && 'https://github.com/jsntit/rtl9617c-openwrt' || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'https://github.com/crysister/rtl9617c-immortalwrt' || (github.event.inputs.source == 'lyq1996/rtl9617c-openwrt' && 'https://github.com/lyq1996/rtl9617c-openwrt' || 'https://github.com/Aspiriniii/rtl9617c-immortalwrt')) }}
+  REPO_BRANCH: ${{ (github.event.inputs.branch && github.event.inputs.branch != 'auto') && github.event.inputs.branch || ((github.event.inputs.source == 'lyq1996/rtl9617c-openwrt' || github.event.inputs.source == 'fork') && 'refactor' || 'master') }}
   SOC: ${{ github.event.inputs.soc || 'rtl9617c' }}
   FORCE_REBUILD: ${{ github.event.inputs.force_rebuild || 'false' }}
   TZ: Asia/Shanghai

@@ -2,7 +2,7 @@
 
 用 GitHub Actions 编译 **Realtek RTL9617C（Taurus）** 10G-PON 光猫的原生 OpenWrt 固件（Linux 6.18）。
 
-源码、feeds 与机型定义来自上游 [`lyq1996/rtl9617c-openwrt`](https://github.com/lyq1996/rtl9617c-openwrt)（默认分支 `refactor`，已内置 [`crysister/rtl9617c-packages`](https://github.com/crysister/rtl9617c-packages) 聚合源），同时兼容切换至 [`crysister/rtl9617c-immortalwrt`](https://github.com/crysister/rtl9617c-immortalwrt)。本仓库在保留 RTL9617C 全套原生硬件卸载的基础上，内置常用插件组合与 IPTV 列表定制，并与 Airoha AN758x 仓库（[`jsntit/Actions-OpenWrt-Pon`](https://github.com/jsntit/Actions-OpenWrt-Pon)）完全解耦，独立享有 10 GB Actions 缓存与独立 Release 管理。
+默认源码为 [`Aspiriniii/rtl9617c-immortalwrt`](https://github.com/Aspiriniii/rtl9617c-immortalwrt)（默认分支 `master`，已内置 [`crysister/rtl9617c-packages`](https://github.com/crysister/rtl9617c-packages) 聚合源），同时兼容切换至上游 [`lyq1996/rtl9617c-openwrt`](https://github.com/lyq1996/rtl9617c-openwrt) 或 [`crysister/rtl9617c-immortalwrt`](https://github.com/crysister/rtl9617c-immortalwrt)。本仓库在保留 RTL9617C 全套原生硬件卸载的基础上，内置常用插件组合与 IPTV 列表定制，并与 Airoha AN758x 仓库（[`jsntit/Actions-OpenWrt-Pon`](https://github.com/jsntit/Actions-OpenWrt-Pon)）完全解耦，独立享有 10 GB Actions 缓存与独立 Release 管理。
 
 一共三个 workflow，各管一件事：
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | **Toolchain Builder** | 只编工具链（约 20~40 分钟），结果存进缓存 | 上游升了 GCC / 改了 `toolchain/`，或者想提前把工具链准备好 |
 | **RTL9617C OpenWrt Builder** | 编固件并发布 Release（tag 前缀 `rtl9617c-`） | 平时编固件都走这个 |
-| **Update Checker** | 每 6 小时自动检查 `lyq1996/rtl9617c-openwrt@refactor` 新提交并提醒（不自动触发构建） | 自动巡检或手动检查上游更新 |
+| **Update Checker** | 每 6 小时自动检查 `Aspiriniii/rtl9617c-immortalwrt@master` 新提交并提醒（不自动触发构建） | 自动巡检或手动检查源码更新 |
 
 工具链编一次可以一直复用，固件构建会自动跳过那一段。两者通过**工具链指纹**（`.github/scripts/toolchain-fingerprint.sh`）对上同一份缓存。
 
@@ -22,8 +22,8 @@
 
 1. 打开仓库的 **Actions** 页面，左侧选 **RTL9617C OpenWrt Builder**
 2. 点 **Run workflow**，核对参数（默认分支 `main`）：
-   - **source**：默认 `lyq1996/rtl9617c-openwrt`（也可选 `crysister/rtl9617c-immortalwrt` 或 `fork`）
-   - **branch**：默认 `auto`，**按 `source` 自动切换**（`lyq1996` → `refactor`，`crysister` → `master`），无需手动修改；需要编指定分支时才手填覆盖
+   - **source**：默认 `Aspiriniii/rtl9617c-immortalwrt`（也可选 `lyq1996/rtl9617c-openwrt`、`crysister/rtl9617c-immortalwrt` 或 `fork`）
+   - **branch**：默认 `auto`，**按 `source` 自动切换**（`Aspiriniii` → `master`，`lyq1996` → `refactor`，`crysister` → `master`），无需手动修改；需要编指定分支时才手填覆盖
    - **soc**：`rtl9617c`
    - **profile**：下拉选机型；选 `all` = 所选源码支持的全部 9 款机型一起编
    - **profile_custom**：一般留空；上游新增下拉里还没有的机型时才填，**填了会覆盖上面的选择**
