@@ -11,11 +11,10 @@ luci-i18n-rtl9617c-qos-v2-zh-cn
 luci-i18n-rtl9617c-pe-zh-cn
 !luci-app-rtl9617c-qos
 
-# PON IPTV.
-luci-app-rtl9617c-iptv-v2
-rtl9617c-iptv-m2u-joiner
-rtl9617c-iptv-msd
-!luci-app-rtl9617c-iptv-v2_WITH_RTP2HTTPD
+# IPTV is outside the scope of this validation image.
+!luci-app-rtl9617c-iptv-v2
+!rtl9617c-iptv-m2u-joiner
+!rtl9617c-iptv-msd
 
 # Minimal LuCI.
 luci

@@ -23,7 +23,6 @@ test/spinand-dosilicon-fmsh-support
 
 - `rtl9617c-pon-control`、PON LuCI 与中文语言包
 - PE offload、QoS v2 及对应 LuCI
-- PON IPTV v2
 - 基础 LuCI 和 Bootstrap 主题
 - 硬件流卸载、DNS/DHCP 与基础网络组件
 - `nand-utils`、`ubi-utils`，用于检查 NAND 和 UBI
